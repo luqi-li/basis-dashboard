@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>区域基差数据可视化平台</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/plotly.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">BASIS INTELLIGENCE</div>
+        <h1>区域基差数据可视化平台</h1>
+        <p>按品种、区域和日期区间查看基差变化，并支持每日数据更新。</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label class="upload-button">
+          <input id="excelFile" type="file" accept=".xlsx" hidden />
+          <span>导入 Excel</span>
+        </label>
+        <form method="post" action="/logout">
+          <button class="upload-button" type="submit" style="border:0;cursor:pointer;">退出登录</button>
+        </form>
+      </div>
+    </header>
+
+    <nav id="sheetTabs" class="sheet-tabs" aria-label="品种切换"></nav>
+
+    <main>
+      <section class="control-panel card">
+        <div class="field-group">
+          <label for="startDate">开始日期</label>
+          <input id="startDate" type="date" />
+        </div>
+        <div class="date-separator">—</div>
+        <div class="field-group">
+          <label for="endDate">结束日期</label>
+          <input id="endDate" type="date" />
+        </div>
+        <button id="applyFilter" class="primary-button">应用筛选</button>
+        <div class="quick-range" role="group" aria-label="快捷日期范围">
+          <button data-days="30">近30日</button>
+          <button data-days="90">近90日</button>
+          <button data-days="365">近1年</button>
+          <button data-days="all">全部</button>
+        </div>
+      </section>
+
+      <section class="metrics-grid" id="metricsGrid"></section>
+
+      <section class="chart-card card">
+        <div class="card-heading">
+          <div>
+            <div class="section-kicker">REGIONAL BASIS TREND</div>
+            <h2 id="chartTitle">基差走势</h2>
+            <p id="chartSubtitle">加载中…</p>
+          </div>
+          <div id="rangeBadge" class="range-badge"></div>
+        </div>
+        <div id="basisChart" class="chart"></div>
+      </section>
+
+      <section class="data-section">
+        <article class="card form-card">
+          <div class="card-heading compact">
+            <div>
+              <div class="section-kicker">DAILY UPDATE</div>
+              <h2>每日数据录入 / 更新</h2>
+              <p>同一日期与区域再次保存时，将更新原值。</p>
+            </div>
+          </div>
+          <form id="dailyForm">
+            <div class="field-group full-width">
+              <label for="recordDate">数据日期</label>
+              <input id="recordDate" type="date" required />
+            </div>
+            <div id="regionInputs" class="region-inputs"></div>
+            <button class="primary-button full-width-button" type="submit">保存到数据库并刷新图表</button>
+          </form>
+        </article>
+
+        <article class="card guide-card">
+          <div class="card-heading compact">
+            <div>
+              <div class="section-kicker">DATA WORKFLOW</div>
+              <h2>数据更新方式</h2>
+            </div>
+          </div>
+          <ol>
+            <li><span>01</span><div><strong>单日更新</strong><p>在左侧选择日期并填写区域基差，保存后图表立即刷新。</p></div></li>
+            <li><span>02</span><div><strong>批量更新</strong><p>点击顶部“导入 Excel”，系统按 sheet 和区域批量写入数据库。</p></div></li>
+            <li><span>03</span><div><strong>数据库驱动</strong><p>所有图表只读取数据库；重复日期数据采用覆盖更新，避免重复记录。</p></div></li>
+          </ol>
+          <div id="toast" class="toast" role="status"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
